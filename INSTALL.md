@@ -69,7 +69,15 @@ leihs_server:
 - El grupo `zhdk` de la plantilla es de ZHdK y no hace falta.
 - Si el servidor despliega sobre sí mismo, se usa `ansible_host: localhost` y
   `ansible_connection: local`. Con un usuario con `sudo` en vez de root, se quita `ansible_user` y
-  se despliega con `-K` (paso 4).
+  se despliega con `-K` (paso 4). En ese caso (así se instaló Lab XR) hacen falta además:
+
+  ```yaml
+      ansible_shell_executable: /bin/bash   # el despliegue usa `set -o pipefail`; /bin/sh (dash) no lo entiende
+      ansible_become: true                  # -K solo pide la contraseña; esto hace que se use sudo
+  ```
+
+  y el paquete `acl` en el servidor (`sudo apt install -y acl`): sin él, las tareas que se ejecutan
+  como el usuario `postgres` fallan con `chmod: invalid mode: 'A+user:postgres:rx:allow'`.
 - Si se va a usar el inicio de sesión con Microsoft, hay que agregar ya esta variable al host, porque
   cada despliegue rehace la configuración de Apache:
 
@@ -95,6 +103,19 @@ El resto de las variables, con sus valores por defecto, está en
   ```bash
   PATH="$HOME/.local/share/mise/shims:$PATH" ./bin/demo-leihs-deploy -K
   ```
+
+- Con `ansible_connection: local`, hay que agregar también `ANSIBLE_EXECUTABLE=/bin/bash`. La
+  primera tarea (*install system python*) no usa `sudo` y la ejecuta `/bin/sh`:
+
+  ```bash
+  ANSIBLE_EXECUTABLE=/bin/bash PATH="$HOME/.local/share/mise/shims:$PATH" ./bin/demo-leihs-deploy -K
+  ```
+
+- Con `mise`, conviene `mise settings set python.compile false`. Si no, el despliegue puede
+  quedarse en *Setting up python via mise*, compilando Python.
+- Si `apt` falla con *connection timed out* contra un mirror (`es.archive.ubuntu.com`, por ejemplo),
+  se cambia por `archive.ubuntu.com` en `/etc/apt/sources.list.d/ubuntu.sources`.
+- Conviene correrlo dentro de `tmux`, para que no se corte si se cae la conexión SSH.
 
 El despliegue crea la base de datos y aplica todas las migraciones, también las de esta versión.
 
