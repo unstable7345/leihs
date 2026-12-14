@@ -26,13 +26,36 @@ function personOf(reservation) {
 }
 
 /**
+ * Who is invited to the event: with inviteBooker the person who made the
+ * reservation first, then its guests, each email once (case does not matter).
+ */
+function attendeesOf(reservation, inviteBooker) {
+  const people = [
+    ...(inviteBooker && reservation.booker_email
+      ? [{ address: reservation.booker_email, name: reservation.delegated_user_name || reservation.user_name }]
+      : []),
+    ...(reservation.guests ?? [])
+      .map((guest) => ({ address: guest.email?.trim(), name: guest.name || guest.email?.trim() }))
+      .filter((guest) => guest.address),
+  ];
+  const seen = new Set();
+  return people.filter(({ address }) => {
+    const key = address.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map((emailAddress) => ({ type: 'required', emailAddress }));
+}
+
+/**
  * The Outlook event for a reservation, as Microsoft Graph takes it. Times are
  * local to the inventory pool: leihs stores them without a time zone.
  *
  * With inviteBooker, the person who made the reservation is an attendee:
  * Exchange sends the invitation from the mailbox, and the updates and the
  * cancellation when the reservation changes or goes away. No responses are
- * asked for, so the mailbox does not fill with them.
+ * asked for, so the mailbox does not fill with them. The guests of the
+ * reservation are invited the same way, with or without inviteBooker.
  */
 export function eventFor(reservation, { timeZone, inviteBooker = false }) {
   const allDay = !reservation.start_time;
@@ -46,15 +69,20 @@ export function eventFor(reservation, { timeZone, inviteBooker = false }) {
   const givenBack = givenBackEnd(reservation, allDay, start);
   const end = givenBack && givenBack < reservedEnd ? givenBack : reservedEnd;
   const person = personOf(reservation);
+  const attendees = attendeesOf(reservation, inviteBooker);
+  // The booker, when invited, is the first attendee; the rest are the guests.
+  const guestNames = attendees
+    .slice(inviteBooker && reservation.booker_email ? 1 : 0)
+    .map(({ emailAddress }) => emailAddress.name);
   const lines = [
     `Reservado por: ${person}`,
     ...(reservation.purpose?.trim() ? [`Motivo: ${reservation.purpose.trim()}`] : []),
+    ...(guestNames.length ? [`Invitados: ${guestNames.join(', ')}`] : []),
     `Inventario: ${reservation.pool_name}`,
     '',
     'Evento creado por leihs. Los cambios se hacen en leihs: los que se hagan aquí se pierden.',
   ];
 
-  const invite = inviteBooker && reservation.booker_email;
   return {
     subject: `${reservation.model_name} — ${person}`,
     body: { contentType: 'text', content: lines.join('\n') },
@@ -63,14 +91,8 @@ export function eventFor(reservation, { timeZone, inviteBooker = false }) {
     isAllDay: allDay,
     showAs: 'busy',
     isReminderOn: false,
-    ...(invite && {
-      attendees: [{
-        type: 'required',
-        emailAddress: {
-          address: reservation.booker_email,
-          name: reservation.delegated_user_name || reservation.user_name,
-        },
-      }],
+    ...(attendees.length > 0 && {
+      attendees,
       responseRequested: false,
       allowNewTimeProposals: false,
     }),

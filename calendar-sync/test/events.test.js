@@ -87,3 +87,42 @@ test('giving a space back early changes the fingerprint, so the event is updated
   assert.notEqual(before.fingerprint, after.fingerprint);
   assert.equal(after.endsAt, '2026-11-12T11:25:00');
 });
+
+const GUESTS = [
+  { email: 'quico.avila@enti.cat', name: 'Quico Avila' },
+  { email: 'extern@enti.cat', name: null },
+];
+
+test('the guests are invited after the person who reserved, and named in the body', () => {
+  const event = eventFor({ ...RESERVATION, guests: GUESTS }, { ...CONFIG, inviteBooker: true });
+  assert.deepEqual(event.attendees.map(({ emailAddress }) => emailAddress), [
+    { address: 'ana.puig@enti.cat', name: 'Ana Puig' },
+    { address: 'quico.avila@enti.cat', name: 'Quico Avila' },
+    { address: 'extern@enti.cat', name: 'extern@enti.cat' },
+  ]);
+  assert.equal(event.responseRequested, false);
+  assert.match(event.body.content, /Invitados: Quico Avila, extern@enti\.cat/);
+});
+
+test('the guests are invited without inviteBooker too', () => {
+  const event = eventFor({ ...RESERVATION, guests: GUESTS }, CONFIG);
+  assert.deepEqual(event.attendees.map(({ emailAddress }) => emailAddress.address), ['quico.avila@enti.cat', 'extern@enti.cat']);
+  assert.match(event.body.content, /Invitados: Quico Avila, extern@enti\.cat/);
+});
+
+test('each email is invited once, the person who reserved included', () => {
+  const guests = [{ email: 'Ana.Puig@enti.cat', name: 'Ana Puig' }, ...GUESTS, { email: ' QUICO.avila@enti.cat ', name: 'Quico Avila' }];
+  const event = eventFor({ ...RESERVATION, guests }, { ...CONFIG, inviteBooker: true });
+  assert.deepEqual(event.attendees.map(({ emailAddress }) => emailAddress.address), ['ana.puig@enti.cat', 'quico.avila@enti.cat', 'extern@enti.cat']);
+  assert.match(event.body.content, /Invitados: Quico Avila, extern@enti\.cat\n/);
+});
+
+test('without guests the event is the same as before guests existed', () => {
+  const config = { ...CONFIG, inviteBooker: true };
+  assert.deepEqual(eventFor({ ...RESERVATION, guests: [] }, config), eventFor(RESERVATION, config));
+  assert.doesNotMatch(eventFor({ ...RESERVATION, guests: [] }, config).body.content, /Invitados/);
+});
+
+test('the fingerprint changes when the guests change', () => {
+  assert.notEqual(itemFor(RESERVATION, CONFIG).fingerprint, itemFor({ ...RESERVATION, guests: GUESTS }, CONFIG).fingerprint);
+});
