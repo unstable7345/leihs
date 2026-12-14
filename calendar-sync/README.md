@@ -44,6 +44,12 @@ si cambia la hora y la cancelación si la reserva se anula o se borra. El evento
 el buzón no recibe aceptaciones ni rechazos. No hace falta ningún permiso más que el de calendario. Al
 activarlo, los eventos futuros que ya existían se actualizan y sus reservas también reciben la invitación.
 
+**Invitados:** las personas de `reservations.guest_emails` (se eligen en borrow al confirmar un pedido con
+espacios) también son invitadas, después de quien reservó, con o sin `INVITE_BOOKER`, y salen en el cuerpo
+del evento como «Invitados». Si la lista cambia, el evento se actualiza: los nuevos reciben la invitación y
+los que se quitan, la cancelación. Necesita la migración 092 de leihs. Los asistentes que se añadan a mano
+en Outlook se pierden la próxima vez que leihs actualice el evento: hay que ponerlos en la reserva.
+
 ## 1. Microsoft: la app y el permiso
 
 **En Microsoft Entra** (no hace falta ser admin, solo poder registrar apps):

@@ -29,6 +29,18 @@ SELECT DISTINCT
   -- Who made the reservation: in a delegation, the person acting for it.
   nullif(btrim(coalesce(delegated_users.email, users.email)), '') AS booker_email,
   coalesce(nullif(btrim(reservations.line_purpose), ''), orders.purpose) AS purpose,
+  -- The people invited to the reservation, in their order, with the name of
+  -- the leihs account that has their email, if any. jsonb, not json, so that
+  -- DISTINCT can compare it.
+  (SELECT coalesce(jsonb_agg(jsonb_build_object('email', guests.email, 'name', guest_users.name)
+                             ORDER BY guests.position), '[]'::jsonb)
+   FROM unnest(reservations.guest_emails) WITH ORDINALITY AS guests (email, position)
+   LEFT JOIN LATERAL (
+     SELECT nullif(concat_ws(' ', users.firstname, users.lastname), '') AS name
+     FROM users
+     WHERE lower(users.email) = lower(btrim(guests.email))
+     LIMIT 1
+   ) AS guest_users ON true) AS guests,
   inventory_pools.name AS pool_name,
   -- When it was given back, local to the pool like the other dates and times
   -- (leihs stores the moment in UTC).
