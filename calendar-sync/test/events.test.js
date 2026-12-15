@@ -126,3 +126,16 @@ test('without guests the event is the same as before guests existed', () => {
 test('the fingerprint changes when the guests change', () => {
   assert.notEqual(itemFor(RESERVATION, CONFIG).fingerprint, itemFor({ ...RESERVATION, guests: GUESTS }, CONFIG).fingerprint);
 });
+
+test('the mailbox of the calendar is never invited: it organizes the event', () => {
+  const guests = [{ email: 'SO@enti.cat', name: 'Sonido' }, ...GUESTS];
+  const event = eventFor({ ...RESERVATION, mailbox: 'so@enti.cat', guests }, { ...CONFIG, inviteBooker: true });
+  assert.deepEqual(event.attendees.map(({ emailAddress }) => emailAddress.address), ['ana.puig@enti.cat', 'quico.avila@enti.cat', 'extern@enti.cat']);
+  assert.match(event.body.content, /Invitados: Quico Avila, extern@enti\.cat\n/);
+});
+
+test('a reservation made by the mailbox itself invites only its guests', () => {
+  const event = eventFor({ ...RESERVATION, mailbox: 'so@enti.cat', booker_email: 'so@enti.cat', guests: GUESTS }, { ...CONFIG, inviteBooker: true });
+  assert.deepEqual(event.attendees.map(({ emailAddress }) => emailAddress.address), ['quico.avila@enti.cat', 'extern@enti.cat']);
+  assert.match(event.body.content, /Invitados: Quico Avila, extern@enti\.cat\n/);
+});

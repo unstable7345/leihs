@@ -28,23 +28,25 @@ function personOf(reservation) {
 /**
  * Who is invited to the event: with inviteBooker the person who made the
  * reservation first, then its guests, each email once (case does not matter).
+ * Never the mailbox that holds the event: it is the organizer, and Exchange
+ * sends no invitation to it.
  */
 function attendeesOf(reservation, inviteBooker) {
   const people = [
     ...(inviteBooker && reservation.booker_email
-      ? [{ address: reservation.booker_email, name: reservation.delegated_user_name || reservation.user_name }]
+      ? [{ address: reservation.booker_email, name: reservation.delegated_user_name || reservation.user_name, booker: true }]
       : []),
     ...(reservation.guests ?? [])
-      .map((guest) => ({ address: guest.email?.trim(), name: guest.name || guest.email?.trim() }))
+      .map((guest) => ({ address: guest.email?.trim(), name: guest.name || guest.email?.trim(), booker: false }))
       .filter((guest) => guest.address),
   ];
-  const seen = new Set();
+  const seen = new Set([reservation.mailbox?.trim().toLowerCase()]);
   return people.filter(({ address }) => {
     const key = address.toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
-  }).map((emailAddress) => ({ type: 'required', emailAddress }));
+  });
 }
 
 /**
@@ -70,10 +72,7 @@ export function eventFor(reservation, { timeZone, inviteBooker = false }) {
   const end = givenBack && givenBack < reservedEnd ? givenBack : reservedEnd;
   const person = personOf(reservation);
   const attendees = attendeesOf(reservation, inviteBooker);
-  // The booker, when invited, is the first attendee; the rest are the guests.
-  const guestNames = attendees
-    .slice(inviteBooker && reservation.booker_email ? 1 : 0)
-    .map(({ emailAddress }) => emailAddress.name);
+  const guestNames = attendees.filter(({ booker }) => !booker).map(({ name }) => name);
   const lines = [
     `Reservado por: ${person}`,
     ...(reservation.purpose?.trim() ? [`Motivo: ${reservation.purpose.trim()}`] : []),
@@ -92,7 +91,7 @@ export function eventFor(reservation, { timeZone, inviteBooker = false }) {
     showAs: 'busy',
     isReminderOn: false,
     ...(attendees.length > 0 && {
-      attendees,
+      attendees: attendees.map(({ address, name }) => ({ type: 'required', emailAddress: { address, name } })),
       responseRequested: false,
       allowNewTimeProposals: false,
     }),
