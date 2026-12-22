@@ -21,6 +21,7 @@ que activarla en algún lado.
 | Logo propio | borrow, lending, barra de legacy | Sí, en Admin |
 | Email de avisos de pedidos | mails | Opcional, por inventario |
 | Límite de cantidad al reservar | borrow | No |
+| Normas de uso que hay que aceptar | borrow | Sí, en Admin |
 | Inicio de sesión con Microsoft | login | Sí: servicio aparte |
 | Reservas en calendarios de Outlook | Outlook | Sí: servicio aparte |
 
@@ -49,6 +50,15 @@ seguidos por horas. Un día completo cuenta de la apertura al cierre.
 - Se corrigieron textos que leihs oficial dejaba fijos en alemán en todos los idiomas.
 
 Cada persona elige su idioma en su perfil. El idioma por defecto se elige en Admin → Languages.
+
+## Normas de uso
+
+Al entrar en borrow aparece un pop-up con las normas de uso, y no se puede seguir sin aceptarlas.
+Cada persona las acepta una sola vez; se guarda la fecha y el texto aceptado.
+
+- **Activar:** Admin → Settings → Miscellaneous → «Borrow: Usage Rules». Vacío, no aparece nada.
+- Las líneas que empiezan con • o - se muestran como lista, y la línea anterior como título.
+- Cualquier cambio en el texto se lo vuelve a pedir a todos.
 
 ## Inventario
 
