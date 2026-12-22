@@ -60,6 +60,9 @@ texto, con la fecha.
 
 - **Activar:** Admin → Settings → Miscellaneous → «Borrow: Usage Rules». Vacío, no aparece nada.
 - Las líneas que empiezan con • o - se muestran como lista, y la línea anterior como título.
+- **Varios idiomas:** poner antes de cada versión una línea con `[es]`, `[ca]`, `[en]`, `[de]` o `[fr]`.
+  Cada persona ve la de su idioma; si no está, la inglesa o, si tampoco está, la primera. El título, la
+  casilla y el botón salen en el mismo idioma que las normas.
 
 ## Inventario
 
