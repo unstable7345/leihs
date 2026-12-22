@@ -45,7 +45,7 @@ el buzón no recibe aceptaciones ni rechazos. No hace falta ningún permiso más
 activarlo, los eventos futuros que ya existían se actualizan y sus reservas también reciben la invitación.
 
 **Invitados:** las personas de `reservations.guest_emails` (se eligen en borrow al confirmar un pedido con
-espacios) también son invitadas, después de quien reservó, con o sin `INVITE_BOOKER`, y salen en el cuerpo
+espacios, y después en la página del pedido) también son invitadas, después de quien reservó, con o sin `INVITE_BOOKER`, y salen en el cuerpo
 del evento como «Invitados». Si la lista cambia, el evento se actualiza: los nuevos reciben la invitación y
 los que se quitan, la cancelación. Necesita la migración 092 de leihs. Los asistentes que se añadan a mano
 en Outlook se pierden la próxima vez que leihs actualice el evento: hay que ponerlos en la reserva.

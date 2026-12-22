@@ -180,7 +180,9 @@ export function createGraph({
     },
 
     async updateEvent(mailbox, eventId, event) {
-      await request('PATCH', `${user(mailbox)}/events/${encodeURIComponent(eventId)}`, event);
+      // PATCH leaves alone what it does not get: without attendees in the event,
+      // the ones it had must go (its last guest was removed).
+      await request('PATCH', `${user(mailbox)}/events/${encodeURIComponent(eventId)}`, { attendees: [], ...event });
     },
 
     async deleteEvent(mailbox, eventId) {
