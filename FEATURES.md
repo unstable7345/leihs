@@ -54,11 +54,12 @@ Cada persona elige su idioma en su perfil. El idioma por defecto se elige en Adm
 ## Normas de uso
 
 Al entrar en borrow aparece un pop-up con las normas de uso, y no se puede seguir sin aceptarlas.
-Cada persona las acepta una sola vez; se guarda la fecha y el texto aceptado.
+Se piden en cada visita: al abrir borrow en una pestaña nueva, al volver a iniciar sesión y al cambiar
+el día, pero no al pasar de una página a otra. Se guarda la primera vez que cada persona acepta cada
+texto, con la fecha.
 
 - **Activar:** Admin → Settings → Miscellaneous → «Borrow: Usage Rules». Vacío, no aparece nada.
 - Las líneas que empiezan con • o - se muestran como lista, y la línea anterior como título.
-- Cualquier cambio en el texto se lo vuelve a pedir a todos.
 
 ## Inventario
 
