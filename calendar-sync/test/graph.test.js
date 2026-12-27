@@ -130,6 +130,15 @@ test('updates and deletes by event id', async () => {
   assert.deepEqual(calls(), ['PATCH /users/so@enti.cat/events/AAMk=', 'DELETE /users/so@enti.cat/events/AAMk=']);
 });
 
+test('an update without attendees removes the ones the event had', async () => {
+  const graph = graphWith();
+  await graph.updateEvent('so@enti.cat', 'AAMk=', { subject: 'Buc 3' });
+  assert.deepEqual(requests.at(-1).body, { attendees: [], subject: 'Buc 3' });
+  const attendees = [{ type: 'required', emailAddress: { address: 'ana@enti.cat', name: 'Ana' } }];
+  await graph.updateEvent('so@enti.cat', 'AAMk=', { subject: 'Buc 3', attendees });
+  assert.deepEqual(requests.at(-1).body, { attendees, subject: 'Buc 3' });
+});
+
 test('errors carry status, code and how long to wait', async () => {
   forced = [429, { error: { code: 'ApplicationThrottled', message: 'Too many' } }, { 'Retry-After': '12' }];
   await assert.rejects(graphWith().createEvent('so@enti.cat', '', {}), (error) => {
